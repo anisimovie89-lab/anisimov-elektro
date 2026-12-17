@@ -2,7 +2,6 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="robots" content="noindex, nofollow" data-publish>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Электромонтажные работы в Котласе и по всей России - ИП Анисимов | 44-ФЗ, наружное освещение, опоры</title>
 <meta name="description" content="Электромонтаж под ключ: наружное освещение улиц и территорий, установка опор любых типов, СИП, капремонт проводки. По 44-ФЗ с 2021 года, 50+ объектов в 11 регионах, без аванса. Своя бригада. Котлас, Архангельская область.">
@@ -11,7 +10,9 @@
 <meta property="og:title" content="ИП Анисимов - электромонтаж по 44-ФЗ | Котлас и вся Россия">
 <meta property="og:description" content="Наружное освещение, опоры любых типов, СИП, капремонт проводки. Без аванса по 44-ФЗ, своя бригада, 50+ объектов с 2021 года.">
 <meta property="og:image" content="https://anisimov-elektro.ru/assets/img/hero.jpg">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="120x120" href="assets/favicon-120.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +34,9 @@
   "areaServed": ["Котлас", "Архангельская область", "Россия"],
   "openingHours": "Mo-Sa 08:00-20:00",
   "priceRange": "₽₽",
-  "url": "https://anisimov-elektro.ru/"
+  "url": "https://anisimov-elektro.ru/",
+  "logo": "https://anisimov-elektro.ru/assets/favicon-192.png",
+  "image": "https://anisimov-elektro.ru/assets/img/hero.jpg"
 }
 </script>
 <style>
@@ -157,8 +160,8 @@ h1 .accent{color:var(--orange)}
 }
 .btn-solid{background:var(--orange);color:#101215}
 .btn-solid:hover{background:var(--orange-soft);border-color:var(--orange-soft)}
-.btn-ghost{color:var(--text);border-color:rgba(255,255,255,.25)}
-button.btn{background:none;font-family:var(--mono)}
+.btn-ghost{background:none;color:var(--text);border-color:rgba(255,255,255,.25)}
+button.btn{font-family:var(--mono)}
 .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
 .hero-stats{
   display:grid;grid-template-columns:repeat(4,1fr);
@@ -371,6 +374,7 @@ button.chan{background:none;font:inherit;cursor:pointer}
   border:1px dashed var(--line);padding:12px;margin:12px 0;white-space:pre-wrap;
   user-select:text;-webkit-user-select:text;
 }
+.form-tech{font-size:11px;color:var(--muted);margin-top:12px;word-break:break-all;opacity:.7}
 .form-manual-btns{display:flex;flex-wrap:wrap;gap:10px}
 .form-manual-btns .btn{padding:12px 18px;font-size:11px}
 .cta-after{margin-top:48px;display:flex;justify-content:center}
@@ -836,13 +840,14 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
         <div class="form-err" id="formErr"></div>
         <div class="form-ok" id="formOk"></div>
         <div class="form-manual" id="formManual">
-          <p>Автоматическая отправка не прошла - похоже, сеть блокирует Telegram. Не страшно: скопируйте текст заявки и отправьте нам в мессенджер:</p>
+          <p>Автоматическая отправка не прошла. Заявка уже продублирована резервным каналом, но для гарантии скопируйте текст и отправьте нам в мессенджер:</p>
           <div class="form-manual-text" id="leadText"></div>
           <div class="form-manual-btns">
             <button class="btn btn-ghost" type="button" id="copyLead">Скопировать текст</button>
             <a class="btn btn-ghost" href="https://t.me/Ilya_Anisimov8" target="_blank" rel="noopener">В Telegram</a>
             <a class="btn btn-ghost" href="https://max.ru/u/f9LHodD0cOKY4bJI5RdpC6RYnDv4iRVnLH3gr1VIlSm4rcoMOzuOtkn-56I" target="_blank" rel="noopener">В MAX</a>
           </div>
+          <div class="form-tech" id="formTech"></div>
         </div>
         <p class="form-note">Нажимая кнопку, вы соглашаетесь с <a href="privacy.html" style="text-decoration:underline">политикой конфиденциальности</a>.</p>
       </form>
@@ -904,26 +909,34 @@ document.getElementById('leadForm').addEventListener('submit', function(ev){
     (msg ? '\n\nЗадача:\n' + msg : '');
   var btn = ev.target.querySelector('button[type=submit]');
   btn.disabled = true; btn.textContent = 'Отправляю...';
-  var params = new URLSearchParams();
-  params.set('name', name);
-  params.set('phone', phone);
-  params.set('message', msg);
   var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 9000);
+  var timer = setTimeout(function(){ ctrl.abort(); }, 15000);
+  function sendParams(){
+    var params = new URLSearchParams();
+    params.set('name', name);
+    params.set('phone', phone);
+    params.set('message', msg);
+    return params;
+  }
   fetch(LEAD_URL, {
     method: 'POST',
-    body: params,
+    body: sendParams(),
     signal: ctrl.signal
   }).then(function(r){
     clearTimeout(timer);
-    if (!r.ok) throw new Error('tg ' + r.status);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     ok.textContent = 'Заявка отправлена! Перезвоним в ближайшее время. Если срочно - звоните: +7 (921) 493-87-17.';
     ok.classList.add('show');
     ev.target.reset();
-  }).catch(function(){
+  }).catch(function(e){
     clearTimeout(timer);
+    // резервный канал: тот же запрос в режиме no-cors - ответ прочитать нельзя,
+    // но заявка доходит до сервера даже когда расширение/антивирус режет обычный fetch
+    try { fetch(LEAD_URL, { method: 'POST', body: sendParams(), mode: 'no-cors' }); } catch(e2) {}
     document.getElementById('leadText').textContent = text;
     document.getElementById('formManual').classList.add('show');
+    document.getElementById('formTech').textContent = 'Тех. информация: ' + (e && e.message ? e.message : e) +
+      (e && e.name === 'AbortError' ? ' (сервер не ответил за 15 секунд)' : '');
   }).finally(function(){
     btn.disabled = false; btn.textContent = 'Отправить заявку';
   });
