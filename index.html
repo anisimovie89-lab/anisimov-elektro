@@ -319,9 +319,12 @@ h2{
   display:inline-flex;align-items:center;gap:10px;
   font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
   border:1px solid var(--line);padding:15px 22px;transition:all .25s;
+  color:var(--text);
 }
 .chan:hover{border-color:var(--orange);color:var(--orange)}
 .chan svg{width:17px;height:17px;fill:currentColor}
+button.chan{background:none;font:inherit;cursor:pointer}
+.chan.copied{border-color:var(--orange);color:var(--orange)}
 .contact-facts{border-top:1px solid var(--line)}
 .contact-facts .row{
   display:flex;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);
@@ -357,7 +360,34 @@ h2{
   padding:14px 16px;margin-top:14px;font-size:14px;
 }
 .form-err.show{display:block}
+.form-manual{
+  display:none;border:1px solid var(--line);background:var(--bg2);
+  padding:20px;margin-top:18px;font-size:14px;
+}
+.form-manual.show{display:block}
+.form-manual-text{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border:1px dashed var(--line);padding:12px;margin:12px 0;white-space:pre-wrap;
+  user-select:text;-webkit-user-select:text;
+}
+.form-manual-btns{display:flex;flex-wrap:wrap;gap:10px}
+.form-manual-btns .btn{padding:12px 18px;font-size:11px}
 .cta-after{margin-top:48px;display:flex;justify-content:center}
+
+/* ---------- reviews ---------- */
+#otzyvy{border-top:1px solid var(--line)}
+.review-card{
+  border:1px solid var(--line);background:var(--panel);
+  padding:48px 46px;position:relative;max-width:860px;
+}
+.review-mark{
+  position:absolute;top:-6px;left:34px;
+  font-family:var(--disp);font-size:110px;color:var(--orange);line-height:1;
+}
+.review-text{font-size:clamp(17px,1.6vw,21px);line-height:1.65;margin-top:30px}
+.review-author{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.review-author b{font-family:var(--disp);font-weight:400;font-size:16px;text-transform:uppercase;display:block;margin-bottom:6px}
+.review-author span{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- footer ---------- */
 footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)}
@@ -422,6 +452,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
       <a href="#obekty">Объекты</a>
       <a href="#principy">Как работаем</a>
       <a href="#brigada">Бригада</a>
+      <a href="#otzyvy">Отзывы</a>
       <a href="#chastnikam">Частникам</a>
       <a href="#kontakty">Контакты</a>
     </nav>
@@ -432,6 +463,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
     <a href="#obekty">Объекты</a>
     <a href="#principy">Как работаем</a>
     <a href="#brigada">Бригада</a>
+    <a href="#otzyvy">Отзывы</a>
     <a href="#chastnikam">Частникам</a>
     <a href="#kontakty">Контакты</a>
   </nav>
@@ -689,10 +721,27 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
   </div>
 </section>
 
+<section class="block" id="otzyvy">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">05 / Отзывы</div>
+      <h2>Что говорят заказчики</h2>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-mark">«</div>
+      <p class="review-text">Работали с ИП Анисимовым по контракту на установку уличного освещения. Бригада приехала из Котласа, всё сделали без аванса, в срок, документы сдали с первого раза. По качеству вопросов не было. Претензий нет. Чётко, аккуратно, с бережным отношением к зелёным насаждениям - кустам, деревьям, многолетникам. Рекомендуем как подрядчика.</p>
+      <div class="review-author">
+        <b>Юлия Борисовна Куранда</b>
+        <span>заведующая ГБДОУ «Детский сад № 51», Санкт-Петербург - контракт № 156</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="chastnikam">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="kicker">05 / Частникам</div>
+      <div class="kicker">06 / Частникам</div>
       <h2>Электромонтаж в Котласе и районе</h2>
       <p>Для квартир, домов и небольшого бизнеса Котласа и Котласского района. Выезд, честная смета, работа по договорённости.</p>
     </div>
@@ -718,7 +767,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
 <section class="block" id="kontakty">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="kicker">06 / Контакты</div>
+      <div class="kicker">07 / Контакты</div>
       <h2>Обсудим ваш объект</h2>
     </div>
     <div class="contacts">
@@ -734,10 +783,10 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
             <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 15.5a5.5 5.5 0 1 1 5.5-5.5 5.5 5.5 0 0 1-5.5 5.5z"/></svg>
             MAX
           </a>
-          <a class="chan" href="mailto:anisimov.ie89@gmail.com">
+          <button class="chan chan-copy" id="emailBtn" type="button" title="Нажмите - адрес скопируется">
             <svg viewBox="0 0 24 24"><path d="M2 4h20a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm10 8.7L3.2 6v12.8h17.6V6L12 12.7z"/></svg>
-            anisimov.ie89@gmail.com
-          </a>
+            <span id="emailBtnText">anisimov.ie89@gmail.com</span>
+          </button>
         </div>
         <div class="contact-facts">
           <div class="row"><span>База</span><b>Котлас, Архангельская область</b></div>
@@ -764,6 +813,15 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
         <button class="btn btn-solid" type="submit">Отправить заявку</button>
         <div class="form-err" id="formErr"></div>
         <div class="form-ok" id="formOk"></div>
+        <div class="form-manual" id="formManual">
+          <p>Автоматическая отправка не прошла - похоже, сеть блокирует Telegram. Не страшно: скопируйте текст заявки и отправьте нам в мессенджер:</p>
+          <div class="form-manual-text" id="leadText"></div>
+          <div class="form-manual-btns">
+            <button class="btn btn-ghost" type="button" id="copyLead">Скопировать текст</button>
+            <a class="btn btn-ghost" href="https://t.me/Ilya_Anisimov8" target="_blank" rel="noopener">В Telegram</a>
+            <a class="btn btn-ghost" href="https://max.ru/u/f9LHodD0cOKY4bJI5RdpC6RYnDv4iRVnLH3gr1VIlSm4rcoMOzuOtkn-56I" target="_blank" rel="noopener">В MAX</a>
+          </div>
+        </div>
         <p class="form-note">Нажимая кнопку, вы соглашаетесь с <a href="privacy.html" style="text-decoration:underline">политикой конфиденциальности</a>.</p>
       </form>
     </div>
@@ -826,26 +884,64 @@ document.getElementById('leadForm').addEventListener('submit', function(ev){
     (msg ? '\n\nЗадача:\n' + msg : '');
   var btn = ev.target.querySelector('button[type=submit]');
   btn.disabled = true; btn.textContent = 'Отправляю...';
-  // form-urlencoded - "простой" CORS-запрос без preflight (api.telegram.org не отвечает на OPTIONS)
   var params = new URLSearchParams();
   params.set('chat_id', TG_CHAT);
   params.set('text', text);
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 9000);
   fetch('https://api.telegram.org/bot' + TG_TOKEN + '/sendMessage', {
     method: 'POST',
-    body: params
+    body: params,
+    signal: ctrl.signal
   }).then(function(r){
+    clearTimeout(timer);
     if (!r.ok) throw new Error('tg ' + r.status);
     ok.textContent = 'Заявка отправлена! Перезвоним в ближайшее время. Если срочно - звоните: +7 (921) 493-87-17.';
     ok.classList.add('show');
     ev.target.reset();
   }).catch(function(){
-    // запасной вариант - письмо на почту
-    window.location.href = 'mailto:anisimov.ie89@gmail.com?subject=' +
-      encodeURIComponent('Заявка с сайта - ' + name) + '&body=' + encodeURIComponent(text);
-    ok.textContent = 'Письмо с заявкой подготовлено в вашей почтовой программе - нажмите «Отправить». Если почта не открылась, позвоните нам: +7 (921) 493-87-17.';
-    ok.classList.add('show');
+    clearTimeout(timer);
+    document.getElementById('leadText').textContent = text;
+    document.getElementById('formManual').classList.add('show');
   }).finally(function(){
     btn.disabled = false; btn.textContent = 'Отправить заявку';
+  });
+});
+
+// надёжное копирование: clipboard API, если нет - через скрытое поле
+function copyText(t, done){
+  function legacy(){
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); done(true); } catch(e){ done(false); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function(){ done(true); }, legacy);
+  } else legacy();
+}
+
+// копирование текста заявки (ручной режим)
+document.getElementById('copyLead').addEventListener('click', function(){
+  var t = document.getElementById('leadText').textContent;
+  var b = this;
+  copyText(t, function(){
+    b.textContent = 'Скопировано!';
+    setTimeout(function(){ b.textContent = 'Скопировать текст'; }, 2000);
+  });
+});
+
+// почта: клик копирует адрес (никаких внешних почтовых программ)
+document.getElementById('emailBtn').addEventListener('click', function(){
+  var email = 'anisimov.ie89@gmail.com';
+  var btn = this, lbl = document.getElementById('emailBtnText');
+  copyText(email, function(){
+    btn.classList.add('copied');
+    lbl.textContent = 'Скопировано!';
+    setTimeout(function(){ btn.classList.remove('copied'); lbl.textContent = email; }, 2000);
   });
 });
 </script>
