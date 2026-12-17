@@ -377,18 +377,20 @@ button.chan{background:none;font:inherit;cursor:pointer}
 
 /* ---------- reviews ---------- */
 #otzyvy{border-top:1px solid var(--line)}
+.review-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .review-card{
   border:1px solid var(--line);background:var(--panel);
-  padding:48px 46px;position:relative;max-width:860px;
+  padding:42px 34px 36px;position:relative;
+  display:flex;flex-direction:column;
 }
 .review-mark{
-  position:absolute;top:-6px;left:34px;
-  font-family:var(--disp);font-size:110px;color:var(--orange);line-height:1;
+  position:absolute;top:-8px;left:26px;
+  font-family:var(--disp);font-size:90px;color:var(--orange);line-height:1;
 }
-.review-text{font-size:clamp(17px,1.6vw,21px);line-height:1.65;margin-top:30px}
-.review-author{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
-.review-author b{font-family:var(--disp);font-weight:400;font-size:16px;text-transform:uppercase;display:block;margin-bottom:6px}
-.review-author span{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.review-text{font-size:15.5px;line-height:1.65;margin-top:26px;flex:1}
+.review-author{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.review-author b{font-family:var(--disp);font-weight:400;font-size:15px;text-transform:uppercase;display:block;margin-bottom:6px}
+.review-author span{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- footer ---------- */
 footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)}
@@ -403,6 +405,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
   .svc-wide{grid-column:span 2}
   .objects{grid-template-columns:repeat(2,1fr)}
   .team-grid{grid-template-columns:repeat(2,1fr)}
+  .review-grid{grid-template-columns:1fr}
   .principles,.local,.contacts{grid-template-columns:1fr;gap:50px}
   .local-note{position:static}
   nav.desktop{display:none}
@@ -728,12 +731,30 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
       <div class="kicker">05 / Отзывы</div>
       <h2>Что говорят заказчики</h2>
     </div>
-    <div class="review-card reveal">
-      <div class="review-mark">«</div>
-      <p class="review-text">Работали с ИП Анисимовым по контракту на установку уличного освещения. Бригада приехала из Котласа, всё сделали без аванса, в срок, документы сдали с первого раза. По качеству вопросов не было. Претензий нет. Чётко, аккуратно, с бережным отношением к зелёным насаждениям - кустам, деревьям, многолетникам. Рекомендуем как подрядчика.</p>
-      <div class="review-author">
-        <b>Юлия Борисовна Куранда</b>
-        <span>заведующая ГБДОУ «Детский сад № 51», Санкт-Петербург - контракт № 156</span>
+    <div class="review-grid">
+      <div class="review-card reveal">
+        <div class="review-mark">«</div>
+        <p class="review-text">Работали с ИП Анисимовым по контракту на установку уличного освещения. Бригада приехала из Котласа, всё сделали без аванса, в срок, документы сдали с первого раза. По качеству вопросов не было. Претензий нет. Чётко, аккуратно, с бережным отношением к зелёным насаждениям - кустам, деревьям, многолетникам. Рекомендуем как подрядчика.</p>
+        <div class="review-author">
+          <b>Юлия Борисовна Куранда</b>
+          <span>заведующая ГБДОУ «Детский сад № 51», Санкт-Петербург - контракт № 156</span>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-mark">«</div>
+        <p class="review-text">С ИП Анисимовым И.Е. работали в рамках двух контрактов по устройству уличного освещения. Работы по контрактам подрядчик выполнил в соответствии со сметой контракта, в установленные сроки. Документы предоставлены в полном объёме, без каких-либо замечаний. Рекомендую как подрядчика.</p>
+        <div class="review-author">
+          <b>Груздева С.</b>
+          <span>заказчик, Костромская область - два контракта на уличное освещение</span>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-mark">«</div>
+        <p class="review-text">Летом 2026 года по муниципальному контракту в п. Лесной ИП Анисимов провёл монтаж уличного освещения по ул. Зелёной, Строителей, Школьной, Комсомольской, 2-й Парковой и Новой в рамках программы «Поддержка местных инициатив». Бригада приехала из Котласа. Все работы по демонтажу и монтажу опор, проводов, светильников выполнены качественно и в срок, документацию предоставили без задержки. На центральных улицах посёлка стало светлее, безопаснее и уютнее. Рекомендуем как подрядчика и продолжим сотрудничество.</p>
+        <div class="review-author">
+          <b>Тимохин А.Ю.</b>
+          <span>глава администрации Лесновского городского поселения, Рязанская область - контракт МК 62</span>
+        </div>
       </div>
     </div>
   </div>
