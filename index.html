@@ -313,10 +313,12 @@ h2{
 /* ---------- contacts ---------- */
 #kontakty{background:var(--bg2);border-top:1px solid var(--line)}
 .contacts{display:grid;grid-template-columns:1fr 1fr;gap:70px}
+.contacts>*{min-width:0}
 .contact-big{
   font-family:var(--disp);font-weight:400;
   font-size:clamp(26px,3.4vw,44px);line-height:1.2;
   display:block;margin:8px 0 30px;transition:color .2s;
+  overflow-wrap:anywhere;
 }
 .contact-big:hover{color:var(--orange)}
 .contact-channels{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:40px}
@@ -324,8 +326,9 @@ h2{
   display:inline-flex;align-items:center;gap:10px;
   font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
   border:1px solid var(--line);padding:15px 22px;transition:all .25s;
-  color:var(--text);
+  color:var(--text);max-width:100%;
 }
+.chan span{overflow-wrap:anywhere;word-break:break-all}
 .chan:hover{border-color:var(--orange);color:var(--orange)}
 .chan svg{width:17px;height:17px;fill:currentColor}
 button.chan{background:none;font:inherit;cursor:pointer}
@@ -433,17 +436,21 @@ footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg)
   section{scroll-margin-top:104px}
   .hero-in{padding-top:130px}
   .hero-stats{grid-template-columns:repeat(2,1fr)}
-  .stat{padding:20px 16px 6px 0}
+  .stat{padding:22px 12px 18px;text-align:center}
   .stat:nth-child(2){border-right:none}
+  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
   section.block{padding:80px 0}
   .services{grid-template-columns:1fr}
   .svc-wide{grid-column:span 1}
   .objects{grid-template-columns:1fr}
   .team-grid{grid-template-columns:repeat(2,1fr);gap:12px}
   .form{padding:30px 22px}
-  .wrap{padding:0 18px}
+  .wrap{padding-left:18px;padding-right:18px}
   .price-row{flex-direction:column;align-items:flex-start;gap:5px}
   .price-row .pr{font-size:15px}
+  .contact-facts .row{flex-direction:column;gap:6px}
+  .contact-facts .row b{text-align:left}
+  .contact-big{font-size:25px}
 }
 </style>
 <!-- Yandex.Metrika counter -->
@@ -693,7 +700,7 @@ ym(115166802,'init',{ssr:true,webvisor:true,clickmap:true,trackLinks:true,accura
       <div class="pr-list reveal">
         <div class="pr-item">
           <div class="n">01</div>
-          <div><h3>Без аванса по 44-ФЗ</h3><p>Работаем по условиям контракта: по госзаказу платит казначейство по факту выполнения. Заказчик платит за результат.</p></div>
+          <div><h3>Без аванса по 44-ФЗ</h3><p>Работаем по условиям контракта: без аванса, заказчик платит по факту выполнения работ. Платит за результат, а не за обещания.</p></div>
         </div>
         <div class="pr-item">
           <div class="n">02</div>
@@ -729,6 +736,8 @@ ym(115166802,'init',{ssr:true,webvisor:true,clickmap:true,trackLinks:true,accura
       <figure><img src="assets/img/team-5.jpg" alt="Монтажник в люльке подъёмника устанавливает светильник на опору" loading="lazy"></figure>
       <figure><img src="assets/img/team-6.jpg" alt="Электромонтажник работает на опоре уличного освещения" loading="lazy"></figure>
       <figure><img src="assets/img/team-7.jpg" alt="Бригада на монтаже уличного освещения зимой" loading="lazy"></figure>
+      <figure><img src="assets/img/team-8.jpg" alt="Монтаж воздушной линии зимой" loading="lazy"></figure>
+      <figure><img src="assets/img/team-9.jpg" alt="Установка светильника на опору зимой" loading="lazy"></figure>
       <figure><img src="assets/img/team-4.jpg" alt="Бригада у паспорта объекта" loading="lazy"></figure>
     </div>
     <div class="badges reveal">
