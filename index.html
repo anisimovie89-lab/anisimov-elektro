@@ -845,7 +845,7 @@ ym(115166802,'init',{ssr:true,webvisor:true,clickmap:true,trackLinks:true,accura
           <div class="row"><span>Оплата</span><b>по условиям контракта, без аванса по 44-ФЗ</b></div>
         </div>
       </div>
-      <form class="form reveal" id="leadForm" novalidate>
+      <form class="form reveal" id="leadForm" action="https://anisimov-lead.anisimov.workers.dev/lead" method="POST">
         <h3>Оставить заявку</h3>
         <p class="sub">Опишите задачу - перезвоним и предложим решение со сметой.</p>
         <div class="field">
@@ -864,7 +864,7 @@ ym(115166802,'init',{ssr:true,webvisor:true,clickmap:true,trackLinks:true,accura
         <div class="form-err" id="formErr"></div>
         <div class="form-ok" id="formOk"></div>
         <div class="form-manual" id="formManual">
-          <p>Автоматическая отправка не прошла. Заявка уже продублирована резервным каналом, но для гарантии скопируйте текст и отправьте нам в мессенджер:</p>
+          <p>Автоматическая отправка не прошла - наш канал временно недоступен. Скопируйте текст заявки и отправьте нам в мессенджер:</p>
           <div class="form-manual-text" id="leadText"></div>
           <div class="form-manual-btns">
             <button class="btn btn-ghost" type="button" id="copyLead">Скопировать текст</button>
@@ -908,13 +908,12 @@ var io = new IntersectionObserver(function(entries){
 }, {threshold: .12});
 document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 
-// форма заявки: два независимых канала параллельно -
-// 1) Cloudflare-воркер anisimov-lead -> Telegram-бот (не зависит от блокировок api.telegram.org у посетителя)
-// 2) FormSubmit -> письмо на anisimov.ie89@gmail.com
-// Достаточно, чтобы сработал любой. Если оба не прошли - ручная панель с текстом заявки
+// форма заявки: воркер anisimov-lead -> MAX-бот (российские серверы, не блокируются).
+// Если fetch не проходит (расширение/антивирус режет запросы) - обычная отправка формы:
+// браузер уходит на воркер, тот шлёт заявку в MAX и возвращает на сайт с ?sent=1.
 var LEAD_URL = 'https://anisimov-lead.anisimov.workers.dev/lead';
-var EMAIL_URL = 'https://formsubmit.co/ajax/anisimov.ie89@gmail.com';
-document.getElementById('leadForm').addEventListener('submit', function(ev){
+var leadForm = document.getElementById('leadForm');
+leadForm.addEventListener('submit', function(ev){
   ev.preventDefault();
   var nameEl = document.getElementById('f-name');
   var phoneEl = document.getElementById('f-phone');
@@ -934,68 +933,51 @@ document.getElementById('leadForm').addEventListener('submit', function(ev){
   }
   var text = 'Заявка с сайта\n\nИмя: ' + name + '\nТелефон: ' + phone +
     (msg ? '\n\nЗадача:\n' + msg : '');
-  var btn = ev.target.querySelector('button[type=submit]');
+  var btn = leadForm.querySelector('button[type=submit]');
   btn.disabled = true; btn.textContent = 'Отправляю...';
+  var params = new URLSearchParams();
+  params.set('name', name);
+  params.set('phone', phone);
+  params.set('message', msg);
   var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 15000);
-  function sendParams(){
-    var params = new URLSearchParams();
-    params.set('name', name);
-    params.set('phone', phone);
-    params.set('message', msg);
-    return params;
-  }
-  function viaTelegram(){
-    return fetch(LEAD_URL, { method: 'POST', body: sendParams(), signal: ctrl.signal })
-      .then(function(r){ if (!r.ok) throw new Error('tg HTTP ' + r.status); return 'telegram'; });
-  }
-  function viaEmail(){
-    var fd = new FormData();
-    fd.append('name', name);
-    fd.append('phone', phone);
-    fd.append('message', msg);
-    fd.append('_subject', 'Заявка с сайта anisimov-elektro.ru');
-    fd.append('_template', 'table');
-    fd.append('_captcha', 'false');
-    return fetch(EMAIL_URL, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctrl.signal })
-      .then(function(r){ if (!r.ok) throw new Error('email HTTP ' + r.status); return r.json(); })
-      .then(function(j){
-        if (j && (j.success === false || j.success === 'false')) throw new Error('email rejected');
-        return 'email';
-      });
-  }
-  function onSuccess(){
-    clearTimeout(timer);
+  var timer = setTimeout(function(){ ctrl.abort(); }, 12000);
+  fetch(LEAD_URL, { method: 'POST', body: params, signal: ctrl.signal })
+    .then(function(r){ return r.json().catch(function(){ return {}; }); })
+    .then(function(j){
+      clearTimeout(timer);
+      if (j && j.ok) {
+        ok.textContent = 'Заявка отправлена! Перезвоним в ближайшее время. Если срочно - звоните: +7 (921) 493-87-17.';
+        ok.classList.add('show');
+        leadForm.reset();
+      } else {
+        // воркер ответил, но доставить в MAX не смог - ручная панель
+        document.getElementById('leadText').textContent = text;
+        document.getElementById('formManual').classList.add('show');
+        document.getElementById('formTech').textContent = 'Тех. информация: канал доставки недоступен';
+      }
+      btn.disabled = false; btn.textContent = 'Отправить заявку';
+    })
+    .catch(function(){
+      clearTimeout(timer);
+      // fetch заблокирован на устройстве - обычная отправка формы (навигация на воркер и обратно)
+      leadForm.submit();
+    });
+});
+
+// возврат с воркера после обычной отправки формы
+(function(){
+  var m = location.search.match(/[?&]sent=([01])/);
+  if (!m) return;
+  if (m[1] === '1') {
+    var ok = document.getElementById('formOk');
     ok.textContent = 'Заявка отправлена! Перезвоним в ближайшее время. Если срочно - звоните: +7 (921) 493-87-17.';
     ok.classList.add('show');
-    ev.target.reset();
-  }
-  function onFail(e){
-    clearTimeout(timer);
-    // резерв: тот же запрос к воркеру в режиме no-cors - ответ прочитать нельзя,
-    // но заявка доходит до сервера даже когда расширение/антивирус режет обычный fetch
-    try { fetch(LEAD_URL, { method: 'POST', body: sendParams(), mode: 'no-cors' }); } catch(e2) {}
-    document.getElementById('leadText').textContent = text;
-    document.getElementById('formManual').classList.add('show');
-    var why = (e && e.errors) ? Array.prototype.map.call(e.errors, function(x){ return x && x.message ? x.message : String(x); }).join('; ') : (e && e.message ? e.message : String(e));
-    document.getElementById('formTech').textContent = 'Тех. информация: ' + why;
-  }
-  // Promise.any есть во всех браузерах с 2021; на всякий случай - ручной вариант
-  if (Promise.any) {
-    Promise.any([viaTelegram(), viaEmail()]).then(onSuccess, onFail).finally(function(){
-      btn.disabled = false; btn.textContent = 'Отправить заявку';
-    });
   } else {
-    var settled = false, failed = 0;
-    function win(){ if (!settled) { settled = true; onSuccess(); } }
-    function fail(e){ failed++; if (failed === 2 && !settled) { settled = true; onFail(e); } }
-    viaTelegram().then(win, fail);
-    viaEmail().then(win, fail);
-    setTimeout(function(){}, 0);
-    var finish = setInterval(function(){
-      if (settled) { clearInterval(finish); btn.disabled = false; btn.textContent = 'Отправить заявку'; }
-    }, 200);
+    var err = document.getElementById('formErr');
+    err.textContent = 'Не удалось отправить заявку - позвоните нам: +7 (921) 493-87-17.';
+    err.classList.add('show');
   }
+  history.replaceState(null, '', location.pathname + location.hash);
 });
 
 // надёжное копирование: clipboard API, если нет - через скрытое поле
