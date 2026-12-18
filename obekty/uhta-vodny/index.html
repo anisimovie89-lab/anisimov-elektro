@@ -669,7 +669,7 @@ ym(115166802,'init',{ssr:true,webvisor:true,clickmap:true,trackLinks:true,accura
           <div class="row"><span>Оплата</span><b>по условиям контракта, без аванса по 44-ФЗ</b></div>
         </div>
       </div>
-      <form class="form reveal" id="leadForm" action="https://anisimov-lead.anisimov.workers.dev/lead" method="POST">
+      <form class="form reveal" id="leadForm" action="https://lead.anisimov-elektro.ru/lead" method="POST">
         <h3>Оставить заявку</h3>
         <p class="sub">Опишите задачу - перезвоним и предложим решение со сметой.</p>
         <div class="field">
@@ -776,9 +776,10 @@ document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 })();
 
 // форма заявки: воркер anisimov-lead -> MAX-бот (российские серверы, не блокируются).
+// Адрес на своём поддомене: workers.dev режется DPI у части провайдеров, свой домен - нет.
 // Если fetch не проходит (расширение/антивирус режет запросы) - обычная отправка формы:
 // браузер уходит на воркер, тот шлёт заявку в MAX и возвращает на сайт с ?sent=1.
-var LEAD_URL = 'https://anisimov-lead.anisimov.workers.dev/lead';
+var LEAD_URL = 'https://lead.anisimov-elektro.ru/lead';
 var leadForm = document.getElementById('leadForm');
 leadForm.addEventListener('submit', function(ev){
   ev.preventDefault();
