@@ -776,10 +776,16 @@ document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 })();
 
 // форма заявки: воркер anisimov-lead -> MAX-бот (российские серверы, не блокируются).
-// Адрес на своём поддомене: workers.dev режется DPI у части провайдеров, свой домен - нет.
-// Если fetch не проходит (расширение/антивирус режет запросы) - обычная отправка формы:
-// браузер уходит на воркер, тот шлёт заявку в MAX и возвращает на сайт с ?sent=1.
-var LEAD_URL = 'https://lead.anisimov-elektro.ru/lead';
+// Два адреса одного воркера: свой поддомен (основной) и workers.dev (запасной).
+// Свой домен и workers.dev режутся DPI у разных провайдеров, поэтому при сбое
+// первого адреса форма сама пробует второй.
+// Если fetch не проходит совсем (расширение/антивирус режет запросы) - обычная
+// отправка формы: браузер уходит на воркер, тот шлёт заявку в MAX и возвращает
+// на сайт с ?sent=1.
+var LEAD_URLS = [
+  'https://lead.anisimov-elektro.ru/lead',
+  'https://anisimov-lead.anisimov.workers.dev/lead'
+];
 var leadForm = document.getElementById('leadForm');
 leadForm.addEventListener('submit', function(ev){
   ev.preventDefault();
@@ -807,29 +813,41 @@ leadForm.addEventListener('submit', function(ev){
   params.set('name', name);
   params.set('phone', phone);
   params.set('message', msg);
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 12000);
-  fetch(LEAD_URL, { method: 'POST', body: params, signal: ctrl.signal })
-    .then(function(r){ return r.json().catch(function(){ return {}; }); })
-    .then(function(j){
-      clearTimeout(timer);
-      if (j && j.ok) {
-        ok.textContent = 'Заявка отправлена! Перезвоним в ближайшее время. Если срочно - звоните: +7 (921) 493-87-17.';
-        ok.classList.add('show');
-        leadForm.reset();
-      } else {
-        // воркер ответил, но доставить в MAX не смог - ручная панель
-        document.getElementById('leadText').textContent = text;
-        document.getElementById('formManual').classList.add('show');
-        document.getElementById('formTech').textContent = 'Тех. информация: канал доставки недоступен';
-      }
-      btn.disabled = false; btn.textContent = 'Отправить заявку';
-    })
-    .catch(function(){
-      clearTimeout(timer);
+  var trySend = function(i){
+    if (i >= LEAD_URLS.length) {
       // fetch заблокирован на устройстве - обычная отправка формы (навигация на воркер и обратно)
       leadForm.submit();
-    });
+      return;
+    }
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 12000);
+    fetch(LEAD_URLS[i], { method: 'POST', body: params, signal: ctrl.signal })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(j){
+        clearTimeout(timer);
+        if (j && j.ok) {
+          ok.textContent = 'Заявка отправлена! Перезвоним в ближайшее время. Если срочно - звоните: +7 (921) 493-87-17.';
+          ok.classList.add('show');
+          leadForm.reset();
+          btn.disabled = false; btn.textContent = 'Отправить заявку';
+        } else if (i + 1 < LEAD_URLS.length) {
+          // этот адрес ответил ошибкой - пробуем запасной
+          trySend(i + 1);
+        } else {
+          // воркер ответил, но доставить в MAX не смог - ручная панель
+          document.getElementById('leadText').textContent = text;
+          document.getElementById('formManual').classList.add('show');
+          document.getElementById('formTech').textContent = 'Тех. информация: канал доставки недоступен';
+          btn.disabled = false; btn.textContent = 'Отправить заявку';
+        }
+      })
+      .catch(function(){
+        clearTimeout(timer);
+        // адрес недоступен из этой сети - пробуем запасной
+        trySend(i + 1);
+      });
+  };
+  trySend(0);
 });
 
 // возврат с воркера после обычной отправки формы
