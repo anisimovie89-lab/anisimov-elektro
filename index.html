@@ -1033,7 +1033,7 @@ ym(115166802,'init',{ssr:true,webvisor:true,clickmap:true,trackLinks:true,accura
           <div class="row"><span>Оплата</span><b>по условиям контракта, без аванса по 44-ФЗ</b></div>
         </div>
       </div>
-      <form class="form reveal" id="leadForm" action="https://lead.anisimov-elektro.ru/lead" method="POST">
+      <form class="form reveal" id="leadForm" novalidate>
         <h3>Оставить заявку</h3>
         <p class="sub">Опишите задачу - перезвоним и предложим решение со сметой.</p>
         <div class="field">
@@ -1051,16 +1051,6 @@ ym(115166802,'init',{ssr:true,webvisor:true,clickmap:true,trackLinks:true,accura
         <button class="btn btn-solid" type="submit">Отправить заявку</button>
         <div class="form-err" id="formErr"></div>
         <div class="form-ok" id="formOk"></div>
-        <div class="form-manual" id="formManual">
-          <p>Автоматическая отправка не прошла - наш канал временно недоступен. Скопируйте текст заявки и отправьте нам в мессенджер:</p>
-          <div class="form-manual-text" id="leadText"></div>
-          <div class="form-manual-btns">
-            <button class="btn btn-ghost" type="button" id="copyLead">Скопировать текст</button>
-            <a class="btn btn-ghost" href="https://t.me/Ilya_Anisimov8" target="_blank" rel="noopener">В Telegram</a>
-            <a class="btn btn-ghost" href="https://max.ru/u/f9LHodD0cOKY4bJI5RdpC6RYnDv4iRVnLH3gr1VIlSm4rcoMOzuOtkn-56I" target="_blank" rel="noopener">В MAX</a>
-          </div>
-          <div class="form-tech" id="formTech"></div>
-        </div>
         <p class="form-note">Нажимая кнопку, вы соглашаетесь с <a href="privacy.html" style="text-decoration:underline">политикой конфиденциальности</a>.</p>
       </form>
     </div>
@@ -1141,12 +1131,8 @@ document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 })();
 
 // форма заявки: воркер anisimov-lead -> MAX-бот (российские серверы, не блокируются).
-// Два адреса одного воркера: свой поддомен (основной) и workers.dev (запасной).
-// Свой домен и workers.dev режутся DPI у разных провайдеров, поэтому при сбое
-// первого адреса форма сама пробует второй.
-// Если fetch не проходит совсем (расширение/антивирус режет запросы) - обычная
-// отправка формы: браузер уходит на воркер, тот шлёт заявку в MAX и возвращает
-// на сайт с ?sent=1.
+// Основной адрес - свой поддомен lead.anisimov-elektro.ru, запасной - workers.dev.
+// Если отправка не прошла - показываем ошибку с телефоном.
 var LEAD_URLS = [
   'https://lead.anisimov-elektro.ru/lead',
   'https://anisimov-lead.anisimov.workers.dev/lead'
@@ -1170,20 +1156,20 @@ leadForm.addEventListener('submit', function(ev){
     err.classList.add('show');
     return;
   }
-  var text = 'Заявка с сайта\n\nИмя: ' + name + '\nТелефон: ' + phone +
-    (msg ? '\n\nЗадача:\n' + msg : '');
   var btn = leadForm.querySelector('button[type=submit]');
   btn.disabled = true; btn.textContent = 'Отправляю...';
+  var restore = function(){ btn.disabled = false; btn.textContent = 'Отправить заявку'; };
+  var fail = function(){
+    err.textContent = 'Ошибка отправки формы - пожалуйста, позвоните нам: +7 (921) 493-87-17.';
+    err.classList.add('show');
+    restore();
+  };
   var params = new URLSearchParams();
   params.set('name', name);
   params.set('phone', phone);
   params.set('message', msg);
   var trySend = function(i){
-    if (i >= LEAD_URLS.length) {
-      // fetch заблокирован на устройстве - обычная отправка формы (навигация на воркер и обратно)
-      leadForm.submit();
-      return;
-    }
+    if (i >= LEAD_URLS.length) { fail(); return; }
     var ctrl = new AbortController();
     var timer = setTimeout(function(){ ctrl.abort(); }, 12000);
     fetch(LEAD_URLS[i], { method: 'POST', body: params, signal: ctrl.signal })
@@ -1194,16 +1180,10 @@ leadForm.addEventListener('submit', function(ev){
           ok.textContent = 'Заявка отправлена! Перезвоним в ближайшее время. Если срочно - звоните: +7 (921) 493-87-17.';
           ok.classList.add('show');
           leadForm.reset();
-          btn.disabled = false; btn.textContent = 'Отправить заявку';
-        } else if (i + 1 < LEAD_URLS.length) {
+          restore();
+        } else {
           // этот адрес ответил ошибкой - пробуем запасной
           trySend(i + 1);
-        } else {
-          // воркер ответил, но доставить в MAX не смог - ручная панель
-          document.getElementById('leadText').textContent = text;
-          document.getElementById('formManual').classList.add('show');
-          document.getElementById('formTech').textContent = 'Тех. информация: канал доставки недоступен';
-          btn.disabled = false; btn.textContent = 'Отправить заявку';
         }
       })
       .catch(function(){
@@ -1213,22 +1193,6 @@ leadForm.addEventListener('submit', function(ev){
       });
   };
   trySend(0);
-});
-
-// возврат с воркера после обычной отправки формы
-(function(){
-  var m = location.search.match(/[?&]sent=([01])/);
-  if (!m) return;
-  if (m[1] === '1') {
-    var ok = document.getElementById('formOk');
-    ok.textContent = 'Заявка отправлена! Перезвоним в ближайшее время. Если срочно - звоните: +7 (921) 493-87-17.';
-    ok.classList.add('show');
-  } else {
-    var err = document.getElementById('formErr');
-    err.textContent = 'Не удалось отправить заявку - позвоните нам: +7 (921) 493-87-17.';
-    err.classList.add('show');
-  }
-  history.replaceState(null, '', location.pathname + location.hash);
 });
 
 // надёжное копирование: clipboard API, если нет - через скрытое поле
@@ -1246,16 +1210,6 @@ function copyText(t, done){
     navigator.clipboard.writeText(t).then(function(){ done(true); }, legacy);
   } else legacy();
 }
-
-// копирование текста заявки (ручной режим)
-document.getElementById('copyLead').addEventListener('click', function(){
-  var t = document.getElementById('leadText').textContent;
-  var b = this;
-  copyText(t, function(){
-    b.textContent = 'Скопировано!';
-    setTimeout(function(){ b.textContent = 'Скопировать текст'; }, 2000);
-  });
-});
 
 // почта: клик копирует адрес (никаких внешних почтовых программ)
 document.getElementById('emailBtn').addEventListener('click', function(){
